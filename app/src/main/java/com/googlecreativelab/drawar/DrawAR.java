@@ -25,10 +25,10 @@ import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
 import android.os.Bundle;
-import android.support.design.widget.BaseTransientBottomBar;
-import android.support.design.widget.Snackbar;
-import android.support.v4.view.GestureDetectorCompat;
-import android.support.v7.app.AppCompatActivity;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.core.view.GestureDetectorCompat;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.GestureDetector;
@@ -325,7 +325,13 @@ public class DrawAR extends AppCompatActivity implements GLSurfaceView.Renderer,
             mSession.configure(config);
         }
         // Note that order matters - see the note in onPause(), the reverse applies here.
-        mSession.resume();
+        try {
+            mSession.resume();
+        } catch (com.google.ar.core.exceptions.CameraNotAvailableException e) {
+            Log.e(TAG, "Camera not available", e);
+            finish();
+            return;
+        }
         mSurfaceView.onResume();
         mDisplayRotationHelper.onResume();
         mPaused = false;
@@ -359,6 +365,7 @@ public class DrawAR extends AppCompatActivity implements GLSurfaceView.Renderer,
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
         if (!PermissionHelper.hasCameraPermission(this)) {
             Toast.makeText(this,
                     "Camera permission is needed to run this application", Toast.LENGTH_LONG).show();
